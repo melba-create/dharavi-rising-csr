@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/score.js": {
+      "memory": 1024,
+      "maxDuration": 60
+    }
+  },
+  "env": [
+    "ANTHROPIC_API_KEY"
+  ]
+}

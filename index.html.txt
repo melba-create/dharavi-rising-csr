@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dharavi Rising — CSR Compatibility Check</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFEDE2;
+    --paper-2:#E4E0CF;
+    --ink:#221F1A;
+    --ink-soft:#5B564C;
+    --line:#C9C2AE;
+    --seal:#8B1E3F;
+    --seal-dark:#6B1730;
+    --gold:#A6802D;
+    --green:#3F6B4A;
+    --amber:#A6802D;
+    --red:#8B1E3F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding:40px 20px 80px;
+  }
+  .wrap{max-width:840px;margin:0 auto;}
+  header{
+    border-bottom:1px solid var(--line);
+    padding-bottom:24px;
+    margin-bottom:32px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--seal);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:700;
+    font-size:32px;
+    margin:0 0 10px;
+    line-height:1.15;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    line-height:1.55;
+    max-width:560px;
+  }
+  .input-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  textarea{
+    flex:1;
+    font-family:'Source Serif 4',serif;
+    font-size:17px;
+    line-height:1.5;
+    padding:13px 16px;
+    border:1px solid var(--ink);
+    background:#F8F6ED;
+    color:var(--ink);
+    border-radius:2px;
+    resize:vertical;
+    min-height:96px;
+  }
+  textarea:focus{
+    outline:2px solid var(--gold);
+    outline-offset:1px;
+  }
+  button.run{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:var(--seal);
+    color:#F4F1E4;
+    border:none;
+    padding:0 22px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease;
+    min-width:150px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  button.run:hover{background:var(--seal-dark);}
+  button.run:disabled{background:var(--line);color:var(--ink-soft);cursor:default;}
+  .util-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-bottom:36px;
+  }
+  .util-row button.clear{
+    background:none;border:none;color:var(--ink-soft);
+    text-decoration:underline;cursor:pointer;font-family:inherit;font-size:11px;
+    padding:0;
+  }
+  .summary-bar{
+    display:flex;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    margin-bottom:20px;
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .summary-cell{
+    flex:1;
+    background:#F8F6ED;
+    padding:14px 12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .summary-cell .n{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:24px;
+    font-weight:600;
+  }
+  .summary-cell .l{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .strong-cell .n{color:var(--green);}
+  .moderate-cell .n{color:var(--amber);}
+  .weak-cell .n{color:var(--red);}
+  .weak-panel{
+    border:1px solid var(--red);
+    background:#F8F0EE;
+    border-radius:2px;
+    padding:16px 20px 14px;
+    margin-bottom:28px;
+  }
+  .weak-panel-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--seal-dark);
+    margin-bottom:8px;
+  }
+  #weakList{
+    margin:0;
+    padding:0 0 0 18px;
+    font-size:13.5px;
+    line-height:1.6;
+    color:var(--ink);
+  }
+  #weakList li b{font-weight:600;}
+  #weakList li span{color:var(--ink-soft);}
+  .empty{
+    border:1px dashed var(--line);
+    padding:40px 24px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:14px;
+    border-radius:2px;
+  }
+  .card{
+    position:relative;
+    background:#F8F6ED;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:26px 28px 24px 28px;
+    margin-bottom:22px;
+    display:grid;
+    grid-template-columns:1fr 108px;
+    gap:18px;
+    align-items:start;
+  }
+  .card .idx{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.08em;
+  }
+  .card h2{
+    font-family:'Source Serif 4',serif;
+    font-size:22px;
+    margin:2px 0 8px;
+    font-weight:600;
+  }
+  .meta-line{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-bottom:12px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .meta-line span b{color:var(--ink);font-weight:600;}
+  .reasoning{
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--ink);
+  }
+  .stamp-col{display:flex;flex-direction:column;align-items:center;}
+  .stamp{
+    width:100px;height:100px;
+    border-radius:50%;
+    border:2.5px solid currentColor;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transform:rotate(-7deg);
+    position:relative;
+  }
+  .stamp::before{
+    content:'';
+    position:absolute;
+    inset:6px;
+    border:1px solid currentColor;
+    border-radius:50%;
+    opacity:.55;
+  }
+  .stamp .score{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:24px;
+    line-height:1;
+  }
+  .stamp .pct{font-size:11px;margin-top:1px;}
+  .stamp .verdict{
+    font-family:'IBM Plex Mono',monospace;
+    text-transform:uppercase;
+    font-size:8.5px;
+    letter-spacing:.06em;
+    margin-top:4px;
+    text-align:center;
+    padding:0 8px;
+  }
+  .strong{color:var(--green);}
+  .moderate{color:var(--amber);}
+  .weak{color:var(--red);}
+  .loading-card{
+    border:1px solid var(--line);
+    background:#F8F6ED;
+    padding:24px 28px;
+    margin-bottom:22px;
+    border-radius:2px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .spinner{
+    width:16px;height:16px;
+    border:2px solid var(--line);
+    border-top-color:var(--seal);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    flex-shrink:0;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-text{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .error-card{
+    border:1px solid var(--red);
+    background:#F8F6ED;
+    padding:18px 24px;
+    margin-bottom:22px;
+    border-radius:2px;
+    font-size:13.5px;
+    color:var(--seal-dark);
+  }
+  footer{
+    margin-top:40px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+  @media (max-width:520px){
+    .card{grid-template-columns:1fr;}
+    .stamp-col{flex-direction:row;justify-content:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Dharavi Rising · CSR Fit Registry</div>
+    <h1>Compatibility Check</h1>
+    <div class="sub">Enter one company per line — check as many as you like at once. Each weighs sector fit, Maharashtra/Mumbai footprint, CSR budget scale, education track record, partner accessibility, and timing, then stamps a verdict for the ₹45L CSR stream. Weak fits get flagged separately so you know who to deprioritize.</div>
+  </header>
+  <div class="input-row">
+    <textarea id="companyInput" placeholder="One company per line, e.g.&#10;Larsen &amp; Toubro&#10;HDFC Bank&#10;Godrej Properties&#10;Tata Consultancy Services" autocomplete="off" rows="4"></textarea>
+    <button class="run" id="runBtn">Run Batch Check</button>
+  </div>
+  <div class="util-row">
+    <span id="progressLabel">0 companies checked &nbsp;·&nbsp; tip: ⌘/Ctrl + Enter runs the batch</span>
+    <button class="clear" id="clearBtn">clear all</button>
+  </div>
+  <div id="summaryBar" class="summary-bar" style="display:none;">
+    <div class="summary-cell strong-cell"><span class="n" id="strongCount">0</span><span class="l">Strong</span></div>
+    <div class="summary-cell moderate-cell"><span class="n" id="moderateCount">0</span><span class="l">Moderate</span></div>
+    <div class="summary-cell weak-cell"><span class="n" id="weakCount">0</span><span class="l">Weak</span></div>
+  </div>
+  <div id="weakPanel" class="weak-panel" style="display:none;">
+    <div class="weak-panel-title">Weak compatibility — consider deprioritizing</div>
+    <ul id="weakList"></ul>
+  </div>
+  <div id="results">
+    <div class="empty" id="emptyState">No companies checked yet. Enter names above to run the first batch.</div>
+  </div>
+  <footer>
+    SCORING MODEL — sector &amp; policy alignment (25%) · local-area mandate fit (20%) · CSR budget scale vs. tier ask (20%) · education/community track record (15%) · implementing-partner accessibility (10%) · budget-cycle timing (10%).<br>
+    Verdicts are directional research aids, not compliance guarantees — confirm against the company's live CSR policy before outreach.
+  </footer>
+</div>
+<script>
+const input = document.getElementById('companyInput');
+const runBtn = document.getElementById('runBtn');
+const results = document.getElementById('results');
+const emptyState = document.getElementById('emptyState');
+const progressLabel = document.getElementById('progressLabel');
+const clearBtn = document.getElementById('clearBtn');
+const summaryBar = document.getElementById('summaryBar');
+const strongCountEl = document.getElementById('strongCount');
+const moderateCountEl = document.getElementById('moderateCount');
+const weakCountEl = document.getElementById('weakCount');
+const weakPanel = document.getElementById('weakPanel');
+const weakList = document.getElementById('weakList');
+let checked = [];
+const CONCURRENCY = 4;
+const API_BASE = '/api';
+
+function verdictClass(v){
+  if(!v) return 'moderate';
+  const s = v.toLowerCase();
+  if(s.includes('strong')) return 'strong';
+  if(s.includes('weak')) return 'weak';
+  return 'moderate';
+}
+
+function updateCount(pendingCount){
+  if(pendingCount){
+    progressLabel.textContent = `Checking… ${checked.length} done, ${pendingCount} in progress`;
+  } else {
+    progressLabel.textContent = checked.length + (checked.length === 1 ? ' company checked' : ' companies checked');
+  }
+}
+
+function updateSummary(){
+  if(checked.length === 0){
+    summaryBar.style.display = 'none';
+    weakPanel.style.display = 'none';
+    return;
+  }
+  summaryBar.style.display = 'flex';
+  const strong = checked.filter(e => verdictClass(e.verdict) === 'strong');
+  const moderate = checked.filter(e => verdictClass(e.verdict) === 'moderate');
+  const weak = checked.filter(e => verdictClass(e.verdict) === 'weak');
+  strongCountEl.textContent = strong.length;
+  moderateCountEl.textContent = moderate.length;
+  weakCountEl.textContent = weak.length;
+
+  if(weak.length > 0){
+    weakPanel.style.display = 'block';
+    weakList.innerHTML = weak
+      .sort((a,b) => a.score - b.score)
+      .map(e => `<li><b>${escapeHtml(e.company)}</b> — ${e.score}%. <span>${escapeHtml(firstSentence(e.reasoning))}</span></li>`)
+      .join('');
+  } else {
+    weakPanel.style.display = 'none';
+  }
+}
+
+function escapeHtml(text){
+  const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
+  return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+function firstSentence(text){
+  if(!text) return '';
+  const match = text.match(/^[^.!?]*[.!?]/);
+  return match ? match[0].trim() : text;
+}
+
+function renderCard(entry){
+  const cls = verdictClass(entry.verdict);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div>
+      <div class="idx">FILE №${String(entry.index).padStart(3,'0')}</div>
+      <h2>${escapeHtml(entry.company)}</h2>
+      <div class="meta-line">
+        <span>Sector: <b>${escapeHtml(entry.sector || '—')}</b></span>
+        <span>Suggested tier: <b>${escapeHtml(entry.tier_recommendation || '—')}</b></span>
+      </div>
+      <div class="reasoning">${escapeHtml(entry.reasoning)}</div>
+    </div>
+    <div class="stamp-col">
+      <div class="stamp ${cls}">
+        <div class="score">${entry.score}<span class="pct">%</span></div>
+        <div class="verdict">${entry.verdict}</div>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+async function fetchScore(name, retries = 3){
+  for(let attempt = 0; attempt < retries; attempt++){
+    try{
+      const response = await fetch(`${API_BASE}/score`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company: name })
+      });
+      
+      if(!response.ok){
+        if(response.status === 429 && attempt < retries - 1){
+          await new Promise(r => setTimeout(r, 2000 * Math.pow(2, attempt)));
+          continue;
+        }
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || `HTTP ${response.status}`);
+      }
+      
+      const data = await response.json();
+      return data;
+    }catch(err){
+      if(attempt === retries - 1) throw err;
+      await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+    }
+  }
+}
+
+function makeLoadingCard(name){
+  const el = document.createElement('div');
+  el.className = 'loading-card';
+  el.innerHTML = `<div class="spinner"></div><div class="loading-text">Researching ${escapeHtml(name)}'s CSR profile and scoring fit…</div>`;
+  return el;
+}
+
+async function runBatch(){
+  const raw = input.value
+    .split(/[\n,]/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  const names = [...new Set(raw)];
+  if(names.length === 0) return;
+
+  runBtn.disabled = true;
+  input.disabled = true;
+  emptyState.style.display = 'none';
+
+  const loadingCards = new Map();
+  names.forEach(name => {
+    const card = makeLoadingCard(name);
+    loadingCards.set(name, card);
+    results.prepend(card);
+  });
+  updateCount(names.length);
+
+  let cursor = 0;
+  let remaining = names.length;
+
+  async function worker(){
+    while(cursor < names.length){
+      const name = names[cursor++];
+      try{
+        const parsed = await fetchScore(name);
+        
+        if(!parsed.score || !parsed.verdict || !parsed.reasoning){
+          throw new Error('Invalid response schema from server');
+        }
+        
+        checked.unshift({
+          index: 0,
+          company: name,
+          score: Math.min(100, Math.max(0, parseInt(parsed.score) || 0)),
+          verdict: parsed.verdict,
+          tier_recommendation: parsed.tier_recommendation || '—',
+          sector: parsed.sector || '—',
+          reasoning: parsed.reasoning
+        });
+        checked.forEach((e,i)=> e.index = checked.length - i);
+        loadingCards.get(name).replaceWith(renderCard(checked[0]));
+      }catch(err){
+        const errCard = document.createElement('div');
+        errCard.className = 'error-card';
+        errCard.textContent = `Couldn't complete the check for "${escapeHtml(name)}": ${err.message}.`;
+        loadingCards.get(name).replaceWith(errCard);
+      }finally{
+        remaining--;
+        updateCount(remaining > 0 ? remaining : 0);
+        updateSummary();
+      }
+    }
+  }
+
+  const workers = Array.from({length: Math.min(CONCURRENCY, names.length)}, worker);
+  await Promise.all(workers);
+
+  runBtn.disabled = false;
+  input.disabled = false;
+  input.value = '';
+  updateCount();
+  updateSummary();
+  input.focus();
+}
+
+runBtn.addEventListener('click', runBatch);
+input.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)) runBatch();
+});
+clearBtn.addEventListener('click', () => {
+  checked = [];
+  results.innerHTML = '';
+  results.appendChild(emptyState);
+  emptyState.style.display = 'block';
+  updateCount();
+  updateSummary();
+  input.focus();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "dharavi-rising-csr",
+  "version": "1.0.0",
+  "description": "CSR Compatibility Checker for Dharavi Rising fundraising campaign",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "keywords": [
+    "csr",
+    "fundraising",
+    "dharavi",
+    "nonprofit"
+  ],
+  "author": "Dharavi Rising",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.24.3"
+  }
+}
